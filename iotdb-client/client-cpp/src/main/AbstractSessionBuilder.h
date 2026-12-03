@@ -44,6 +44,9 @@ public:
   std::string zoneId = "";
   int fetchSize = DEFAULT_FETCH_SIZE;
   int connectTimeoutMs = DEFAULT_CONNECT_TIMEOUT_MS;
+  // qflow patch: per-RPC socket recv/send timeout in ms (0 = no timeout, upstream
+  // behavior). Prevents an unresponsive server from blocking client threads forever.
+  int timeoutMs = 0;
   int maxRetries = DEFAULT_MAX_RETRIES;
   int retryDelayMs = DEFAULT_RETRY_DELAY_MS;
   std::string sqlDialect = DEFAULT_SQL_DIALECT;

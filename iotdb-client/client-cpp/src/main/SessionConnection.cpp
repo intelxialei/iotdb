@@ -94,6 +94,12 @@ void SessionConnection::init(const TEndPoint& endpoint, bool useSSL,
     socketFactory_->authenticate(false);
     auto sslSocket = socketFactory_->createSocket(endPoint.ip, endPoint.port);
     sslSocket->setConnTimeout(connectionTimeoutInMs);
+    // qflow patch: bound per-RPC blocking so an unresponsive server cannot
+    // hang client threads forever.
+    if (session != nullptr && session->rpcTimeoutMs_ > 0) {
+      sslSocket->setRecvTimeout(session->rpcTimeoutMs_);
+      sslSocket->setSendTimeout(session->rpcTimeoutMs_);
+    }
     transport = std::make_shared<TFramedTransport>(sslSocket);
 #else
     throw IoTDBException("SSL/TLS support is not enabled in this build. "
@@ -103,6 +109,12 @@ void SessionConnection::init(const TEndPoint& endpoint, bool useSSL,
   } else {
     auto socket = std::make_shared<TSocket>(endPoint.ip, endPoint.port);
     socket->setConnTimeout(connectionTimeoutInMs);
+    // qflow patch: bound per-RPC blocking so an unresponsive server cannot
+    // hang client threads forever.
+    if (session != nullptr && session->rpcTimeoutMs_ > 0) {
+      socket->setRecvTimeout(session->rpcTimeoutMs_);
+      socket->setSendTimeout(session->rpcTimeoutMs_);
+    }
     transport = std::make_shared<TFramedTransport>(socket);
   }
   if (!transport->isOpen()) {

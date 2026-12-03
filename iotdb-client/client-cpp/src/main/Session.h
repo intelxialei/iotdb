@@ -590,6 +590,7 @@ private:
   const static int DEFAULT_FETCH_SIZE = 10000;
   const static int DEFAULT_TIMEOUT_MS = 0;
   int connectTimeoutMs_;
+  int rpcTimeoutMs_ = 0;  // qflow patch: per-RPC recv/send timeout (0 = no timeout)
   Version::Version version;
   std::string sqlDialect_ = "tree"; // default sql dialect
   std::string database_;
@@ -773,6 +774,7 @@ public:
     this->enableAutoFetch_ = builder->enableAutoFetch;
     this->enableRedirection_ = builder->enableRedirections;
     this->connectTimeoutMs_ = builder->connectTimeoutMs;
+    this->rpcTimeoutMs_ = builder->timeoutMs;  // qflow patch
     this->nodeUrls_ = builder->nodeUrls;
     this->useSSL_ = builder->useSSL;
     this->trustCertFilePath_ = builder->trustCertFilePath;
